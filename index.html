@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batarya Karnesi sunumu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* VOICE  iş sunumu: sade, net, az kelime; ürünün kendisi konuşur
+   IDEA   bir okul karnesi gibi çalışan batarya raporu: bugünkü not, gidişat, sınıf
+   PICTURE solda gerçek bir uygulama penceresi (bölüme göre ekran değişir), sağda tek büyük tahmin grafiği
+   COLOUR beyaz/açık zemin, koyu yeşil-mavi ana renk (sağlıklı batarya), kehribar uyarı, kırmızı risk
+   TYPE   Space Grotesk başlık + IBM Plex Sans metin (GDZ sunumuyla aynı aile)
+   LAYOUT masaüstünde solda yapışkan uygulama, sağda anlatım; 900px altında alt alta */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f4f1,#0f1412);--surface:light-dark(#fff,#171e1b);--ink:light-dark(#14201b,#e8efeb);--ink2:light-dark(#4b5a53,#a9b8b1);--muted:light-dark(#6f7d76,#86958e);--line:light-dark(#dde3df,#2a3530);
+--acc:light-dark(#0a7c62,#38c39b);--acc-soft:light-dark(#e2f3ed,#12302a);--warn:light-dark(#a86400,#f0b04a);--warn-soft:light-dark(#fbf0dc,#3a2c12);--bad:light-dark(#c0392b,#f0786b);--bad-soft:light-dark(#fbe7e4,#3d1d1a);
+--dev:#0c1311;--a-page:light-dark(#f5f7f6,#121816);--a-panel:light-dark(#fff,#1a2220);--a-line:light-dark(#e1e7e4,#2c3733);
+--fd:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip;padding:36px max(16px,4vw) 64px}
+a{color:var(--acc)}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:40px}
+h1,h2,h3,h4,h5{font-family:var(--fd);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05}
+h2{font-size:24px;line-height:1.2}
+h3{font-size:17px}
+p{margin:0;max-width:68ch}
+.lede{font-size:18px;color:var(--ink2);max-width:62ch}
+.for{font-size:14px;color:var(--muted)}
+header{display:grid;gap:14px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:900px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:4px;align-content:start}
+.fact b{font:700 26px/1.1 var(--fd)}
+.fact span{font-size:14px;color:var(--ink2)}
+.fact a{font-size:13px}
+.main{display:grid;grid-template-columns:460px minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}.dev-col{position:static!important;margin:0 auto;width:100%;max-width:460px}}
+/* ---------- uygulama penceresi ---------- */
+.dev-col{position:sticky;top:18px;display:grid;gap:12px;justify-items:center}
+.device{width:100%;background:var(--dev);border-radius:20px;padding:9px;box-shadow:0 22px 50px rgba(0,0,0,.22)}
+.appbar{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 10px;color:#e8efeb}
+.logo{font:700 15px var(--fd);display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:13px;border:2px solid #38c39b;border-radius:3px;position:relative;display:inline-block}
+.logo i::before{content:"";position:absolute;inset:2px 6px 2px 2px;background:#38c39b;border-radius:1px}
+.logo i::after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:5px;background:#38c39b;border-radius:0 1px 1px 0}
+.who{font-size:12.5px;color:#9fb1a9}
+.tabs{display:flex;gap:2px;padding:0 4px 8px;overflow-x:auto}
+.tabs span{font-size:12.5px;color:#9fb1a9;padding:5px 9px;border-radius:8px;white-space:nowrap;transition:background .3s,color .3s}
+.tabs span.on{background:#1f2c28;color:#fff}
+.screen{background:var(--a-page);color:var(--ink);border-radius:12px;position:relative;height:610px;overflow:hidden;font-size:14px}
+.scr{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;gap:12px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .35s,transform .35s,visibility 0s .35s}
+.scr.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sh h4{font-size:19px}
+.am{color:var(--muted);font-size:13px}
+.card{background:var(--a-panel);border:1px solid var(--a-line);border-radius:12px;padding:11px 13px;display:grid;gap:4px}
+.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.t3 .v,.t2 .v{font:700 21px/1.1 var(--fd);font-variant-numeric:tabular-nums}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip{font:600 12px var(--fb);padding:2px 8px;border-radius:99px;white-space:nowrap;width:fit-content}
+.cA{background:var(--acc-soft);color:var(--acc)}.cB{background:var(--warn-soft);color:var(--warn)}.cC{background:var(--bad-soft);color:var(--bad)}
+.blist{display:grid;background:var(--a-panel);border:1px solid var(--a-line);border-radius:12px;padding:2px 12px}
+.brow{display:grid;grid-template-columns:76px minmax(0,1fr) 54px 28px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--a-line);font-size:13.5px}
+.brow:last-child{border-bottom:0}
+.brow.hl{background:var(--warn-soft);margin:0 -12px;padding:6px 12px}
+.meter{height:7px;border-radius:99px;background:var(--a-line);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ring{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}
+.ring svg{width:112px;height:112px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--a-line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv b{text-align:right}
+.alert{display:grid;gap:6px}
+.alert .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.alert h5{font-size:15px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{font:600 12.5px var(--fb);padding:6px 10px;border-radius:9px;background:var(--acc);color:#fff}
+.btn.g{background:var(--acc-soft);color:var(--acc)}
+.mini{width:100%;height:150px;display:block}
+.spark{width:100%;height:46px;display:block}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-weight:500;color:var(--muted);text-align:left;padding:6px 4px;border-bottom:1px solid var(--a-line)}
+.tbl td{padding:6px 4px;border-bottom:1px solid var(--a-line)}
+.tbl tr:last-child td{border-bottom:0}
+.stackbar{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px}
+.stackbar i{display:block;height:100%}
+.doc{background:var(--a-panel);border:1px solid var(--a-line);border-radius:12px;padding:16px;display:grid;gap:10px}
+.doc .dh{display:flex;justify-content:space-between;align-items:start;gap:10px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.steps-a{display:grid;gap:8px}
+.sa{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;background:var(--a-panel);border:1px solid var(--a-line);border-radius:12px;padding:10px 12px}
+.sa i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--fd);font-style:normal;background:var(--acc-soft);color:var(--acc)}
+.sa.wait i{background:var(--a-line);color:var(--muted)}
+.demo{font-size:12.5px;color:var(--muted)}
+.snav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.snav button{font:500 13px var(--fb);border:1px solid var(--line);background:var(--surface);color:var(--ink2);padding:7px 12px;border-radius:99px;cursor:pointer;min-height:36px}
+.snav button.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.cap{font-size:13px;color:var(--muted);text-align:center;max-width:420px}
+/* ---------- anlatım ---------- */
+.side{display:grid;gap:26px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;display:grid;gap:16px;scroll-margin-top:20px}
+.lead2{color:var(--ink2)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.flow .box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;gap:2px;background:var(--bg)}
+.flow .box b{font-family:var(--fd)}
+.flow .arr{color:var(--muted);font-size:13px;text-align:center}
+.flow .box.us{border-color:var(--acc);background:var(--acc-soft)}
+@media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}.flow .arr{transform:rotate(90deg)}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.three{grid-template-columns:minmax(0,1fr)}}
+.three div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.three p{font-size:14.5px;color:var(--ink2)}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.ctrls{grid-template-columns:minmax(0,1fr)}}
+.ctrl{display:grid;gap:6px}
+.ctrl label{font-size:14px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+.ctrl label b{color:var(--ink);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:500 14px var(--fb);border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 11px;border-radius:10px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fig{position:relative;height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px var(--fb);fill:var(--muted)}
+.out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.out{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.out div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.out span{font-size:13px;color:var(--ink2)}
+.out b{font:700 20px/1.15 var(--fd);font-variant-numeric:tabular-nums}
+.note{font-size:13.5px;color:var(--muted)}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:16px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--muted);transition:width .5s,background .4s}
+.bar .val{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.pay .box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+.pay .arr{font-size:13px;color:var(--ink2);text-align:center;max-width:180px}
+@media(max-width:640px){.pay{grid-template-columns:minmax(0,1fr)}}
+.tl{display:grid;gap:6px}
+.tl .row{display:flex;height:40px;border-radius:10px;overflow:hidden;font-size:13.5px}
+.tl .row div{display:grid;place-items:center;padding:0 8px;text-align:center;line-height:1.2}
+.tl .ax{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+table.m{width:100%;border-collapse:collapse;font-size:14.5px}
+table.m th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;padding:8px;border-bottom:1px solid var(--line)}
+table.m td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.plan{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plan div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px;align-content:start;font-size:14px}
+.plan b{font-family:var(--fd);color:var(--acc)}
+.scroll{overflow-x:auto}
+footer{display:grid;gap:8px;font-size:14px;color:var(--ink2)}
+footer ul{margin:0;padding-left:18px}
+@media(prefers-reduced-motion:reduce){.scr,.bar .tr i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Batarya Karnesi</h1>
+  <p class="lede">Elektrikli otobüs bataryalarının sağlığını araç verilerinden izleyen ve garanti sınırına ne zaman ineceğini tahmin eden bir uygulama. Anadolu Isuzu garanti riskini önceden görür ve bu raporu otobüs işletmecilerine satış sonrası hizmet olarak sunar.</p>
+  <p class="for">Anadolu Isuzu için One Idea proje önerisi</p>
+  <div class="facts">
+    <div class="fact"><b>18 Şubat 2027</b><span>AB'de elektrikli araç bataryaları dijital pasaport taşımaya başlıyor. Bataryanın sağlık değeri pasaportta yer alacak.</span><a href="https://single-market-economy.ec.europa.eu/single-market/digital-product-passport/batteries_en">Avrupa Komisyonu</a></div>
+    <div class="fact"><b>Tek sayı</b><span>Garanti kararı, tedarikçinin batarya yönetim sisteminin (BMS) verdiği sağlık değerine bağlı.</span></div>
+    <div class="fact"><b>2024</b><span>Isuzu'nun Citi Volt için seçtiği Proterra'nın batarya işi, otobüs üreticisi Volvo Grubu'na geçti.</span><a href="https://www.volvogroup.com/en/news-and-media/news/2024/feb/volvo-completes-acquisition-of-battery-business-from-proterra-inc--and-proterra-operating-company.html">Volvo Grubu</a></div>
+    <div class="fact"><b>~3.000 otobüs</b><span>Avrupa'da benzer batarya analitiği hizmeti alıyor. Bu hizmete talep var.</span><a href="https://www.sustainable-bus.com/its/twaice-viriciti-battery-analytics-electric-bus-fleets/">Sustainable Bus</a></div>
+  </div>
+</header>
+
+<div class="main">
+  <div class="dev-col">
+    <div class="device" aria-label="Batarya Karnesi uygulama ekranı">
+      <div class="appbar"><span class="logo"><i></i>Batarya Karnesi</span><span class="who">Satış sonrası · Aralık 2026</span></div>
+      <div class="tabs" id="tabs"><span data-t="filo">Filo</span><span data-t="karne">Karne</span><span data-t="uyari">Uyarılar</span><span data-t="garanti">Garanti</span><span data-t="rapor">Rapor</span><span data-t="pilot">Pilot</span></div>
+      <div class="screen">
+        <div class="scr on" data-s="filo">
+          <div class="sh"><h4>Filo</h4><span class="am">12 otobüs</span></div>
+          <div class="t3">
+            <div class="card"><span class="am">Ortalama sağlık</span><span class="v" id="fAvg"></span></div>
+            <div class="card"><span class="am">Yakın takip (C)</span><span class="v" id="fC"></span></div>
+            <div class="card"><span class="am">Açık uyarı</span><span class="v">3</span></div>
+          </div>
+          <div class="blist" id="fList"></div>
+        </div>
+
+        <div class="scr" data-s="karne">
+          <div class="sh"><h4>Otobüs 07</h4><span class="am">12 m · 2023 teslim</span></div>
+          <div class="card ring">
+            <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="47" fill="none" stroke="var(--a-line)" stroke-width="11"/><circle id="kRing" cx="56" cy="56" r="47" fill="none" stroke="var(--acc)" stroke-width="11" stroke-linecap="round" transform="rotate(-90 56 56)" stroke-dasharray="0 999"/><text x="56" y="62" text-anchor="middle" id="kRingT" style="font:700 22px var(--fd);fill:var(--ink)"></text></svg>
+            <div style="display:grid;gap:3px"><span class="am">Bugünkü sağlık</span><b style="font:700 18px var(--fd)" id="kNow"></b><span class="am" id="kBms"></span><span class="chip" id="kCls"></span></div>
+          </div>
+          <div class="card" style="padding:8px 10px 4px"><span class="am">Sağlık gidişatı ve tahmin aralığı</span><svg class="mini" id="kMini"></svg></div>
+          <div class="card" style="padding:4px 13px">
+            <div class="kv"><span>Garanti sınırına (%80) iniş</span><b id="kEol"></b></div>
+            <div class="kv"><span>8 yıllık garanti içinde</span><b id="kRisk"></b></div>
+            <div class="kv"><span>Kullanım</span><b id="kUse"></b></div>
+          </div>
+        </div>
+
+        <div class="scr" data-s="uyari">
+          <div class="sh"><h4>Uyarılar</h4><span class="am">3 açık</span></div>
+          <div class="card alert"><div class="top"><h5>Otobüs 04 · Hücre grubu 7</h5><span class="chip cC">Yüksek</span></div>
+            <span>Dinlenme gerilimi diğer hücrelerden her gün biraz daha düşük. Kendi kendine boşalma belirtisi.</span>
+            <svg class="spark" id="aSpark"></svg>
+            <div class="btns"><span class="btn">Servis kaydı aç</span><span class="btn g">Tedarikçiye bildir</span></div></div>
+          <div class="card alert"><div class="top"><h5>Otobüs 07 · Hızlı yıpranma</h5><span class="chip cB">Orta</span></div>
+            <span id="a07"></span>
+            <div class="btns"><span class="btn g">Karneyi aç</span><span class="btn g">Şarj düzenini öner</span></div></div>
+          <div class="card alert"><div class="top"><h5>Otobüs 11 · Sıcaklık</h5><span class="chip cB">Orta</span></div>
+            <span>Batarya 3 gündür öğleden sonra 38 °C'yi aşıyor. Soğutma sistemini kontrol edin.</span>
+            <div class="btns"><span class="btn g">Servis kaydı aç</span></div></div>
+        </div>
+
+        <div class="scr" data-s="garanti">
+          <div class="sh"><h4>Garanti riski</h4><span class="am">Isuzu iç ekranı</span></div>
+          <div class="t2">
+            <div class="card"><span class="am">8 yıl içinde %80'e inebilir</span><span class="v" id="gRisk"></span></div>
+            <div class="card"><span class="am">Tedarikçiye bildirilecek</span><span class="v">1 hücre arızası</span></div>
+          </div>
+          <div class="card"><div style="display:flex;justify-content:space-between"><span class="am">Sınıf dağılımı</span><span class="am" id="gDist"></span></div><div class="stackbar" id="gBar"></div></div>
+          <div class="card" style="padding:4px 10px"><table class="tbl"><thead><tr><th>Otobüs</th><th class="num">Bugün</th><th class="num">%80'e iniş</th><th>Sınıf</th></tr></thead><tbody id="gTbl"></tbody></table></div>
+        </div>
+
+        <div class="scr" data-s="rapor">
+          <div class="sh"><h4>İşletmeci raporu</h4><span class="am">PDF · pasaport uyumlu</span></div>
+          <div class="doc">
+            <div class="dh"><div><b style="font:700 17px var(--fd)">Batarya Karnesi</b><div class="am">Otobüs 04 · 2022 teslim · Aralık 2026</div></div><span class="chip cA">Sınıf A</span></div>
+            <div class="t2">
+              <div><span class="am">Bugünkü sağlık</span><div style="font:700 22px var(--fd)" id="r04"></div></div>
+              <div><span class="am">%80'e beklenen iniş</span><div style="font:700 22px var(--fd)" id="r04e"></div></div>
+            </div>
+            <div style="border-top:1px solid var(--a-line);padding-top:10px;display:grid;gap:6px">
+              <b>Uzatılmış garanti teklifi: 9–12. yıl</b>
+              <span>Bataryanız beklenenden iyi korunuyor. A sınıfı, en uygun fiyat.</span>
+              <span class="am">Koşullar: gece şarjı en fazla %95, batarya sıcaklığı ortalama 30 °C'nin altında. Uyum her ay karnede görünür.</span>
+            </div>
+            <div class="btns"><span class="btn">Teklifi kabul et</span><span class="btn g">Pasaport verisini indir</span></div>
+          </div>
+        </div>
+
+        <div class="scr" data-s="pilot">
+          <div class="sh"><h4>Pilot: geriye dönük test</h4><span class="am">ilk sonuç 3 ayda</span></div>
+          <div class="steps-a">
+            <div class="sa"><i>1</i><div><b>Geçmiş kayıtlar</b><div class="am">2021'den beri çalışan otobüslerin BMS kayıtları</div></div></div>
+            <div class="sa"><i>2</i><div><b>Model ilk 18 ayla eğitilir</b><div class="am">her otobüse kendi yıpranma eğimi</div></div></div>
+            <div class="sa"><i>3</i><div><b>Sonraki dönem tahmin edilir</b><div class="am">gerçek değer modele gösterilmez</div></div></div>
+            <div class="sa wait"><i>4</i><div><b>Tahmin ile gerçek karşılaştırılır</b><div class="am">BMS değeri ve servis kapasite testleri</div></div></div>
+          </div>
+          <div class="t3">
+            <div class="card"><span class="am">Tahmin hatası</span><span class="v">–</span></div>
+            <div class="card"><span class="am">Aralık isabeti</span><span class="v">–</span></div>
+            <div class="card"><span class="am">Uyarı isabeti</span><span class="v">–</span></div>
+          </div>
+          <span class="demo">Sonuçlar Isuzu verisiyle ölçülecek.</span>
+        </div>
+      </div>
+    </div>
+    <div class="snav" id="snav"></div>
+    <p class="cap">Ekranlardaki otobüsler ve değerler örnektir; uygulamanın nasıl çalışacağını göstermek için üretildi.</p>
+  </div>
+
+  <div class="side">
+    <section class="panel" id="sorun" data-screen="filo" data-n="Sorun">
+      <h2>Garanti tek bir sayıya bağlı, o sayı da tedarikçide</h2>
+      <p class="lead2">Batarya otobüsün en pahalı parçalarından biri. Garanti kararı ise BMS'in verdiği tek bir sağlık değerine dayanıyor. Bu değer tedarikçinin sisteminde üretiliyor; geçmişini ve gidişatını Isuzu göremiyor.</p>
+      <div class="flow">
+        <div class="box"><b>Tedarikçi</b><span>BMS sağlık değerini hesaplar</span></div>
+        <span class="arr">tek sayı →</span>
+        <div class="box"><b>Anadolu Isuzu</b><span>garantiyi bu sayıya göre verir</span></div>
+        <span class="arr">→</span>
+        <div class="box"><b>İşletmeci</b><span>bataryanın durumunu bilmez</span></div>
+      </div>
+      <p>Batarya Karnesi bu zincire Isuzu'nun kendi gözünü ekler: <b>her otobüsün bataryası bugün ne durumda, nereye gidiyor, garanti sınırına ne zaman iner?</b></p>
+    </section>
+
+    <section class="panel" id="karne" data-screen="karne" data-n="Karne">
+      <h2>Her otobüs için bir karne: bugün, gidişat, garanti sınırı</h2>
+      <p class="lead2">Karne, ölçülen sağlık değerlerinden geleceği tahmin eder ve tahmini tek bir tarih olarak değil, en erken ve en geç olası tarihle verir. Kullanımı değiştirin, Otobüs 07'nin karnesi soldaki ekranda da değişsin.</p>
+      <div class="ctrls">
+        <div class="ctrl"><label for="km">Günlük yol <b id="kmV"></b></label><input type="range" id="km" min="120" max="260" step="10" value="240"></div>
+        <div class="ctrl"><span style="font-size:14px;color:var(--ink2)">Batarya sıcaklığı</span><div class="seg" id="tSeg"><button data-v="20">20 °C</button><button data-v="25">25 °C</button><button data-v="30">30 °C</button><button data-v="35">35 °C</button></div></div>
+        <div class="ctrl"><span style="font-size:14px;color:var(--ink2)">Şarj düzeni</span><div class="seg" id="sSeg"><button data-v="gece">Gece tam şarj</button><button data-v="ara">Gün içi ara şarj</button></div></div>
+      </div>
+      <div class="fig"><svg id="kBig" role="img" aria-label="Otobüs 07 batarya sağlığı: ölçülen değerler, tahmin ve tahmin aralığı"></svg></div>
+      <div class="out">
+        <div><span>Bugünkü sağlık</span><b id="oNow"></b></div>
+        <div><span>%80'e beklenen iniş</span><b id="oEol"></b></div>
+        <div><span>En erken – en geç</span><b id="oRng"></b></div>
+        <div><span>Garanti sınıfı</span><b id="oCls"></b></div>
+      </div>
+      <p class="note">Gösterim için basit bir yıpranma modeli kullanıldı. Gerçek uygulamada her otobüsün eğimi kendi verisinden öğrenilir ve yeni veri geldikçe tahmin aralığı daralır (karma etkiler modeli, Bayesçi güncelleme).</p>
+    </section>
+
+    <section class="panel" id="uyari" data-screen="uyari" data-n="Uyarı">
+      <h2>Sorun büyümeden haber verir</h2>
+      <p class="lead2">Uygulama her hücre grubunu diğerleriyle karşılaştırır. Biri ayrışmaya başladığında, güvenli sınırın dışına çıkmadan uyarı verir ve servis kaydını açar.</p>
+      <div class="fig" style="height:240px"><svg id="aBig" role="img" aria-label="Sekiz hücre grubunun gerilim farkı; yedinci grup zamanla ayrışıyor ve uyarı sınırını geçiyor"></svg></div>
+      <div class="three">
+        <div><h3>Hücre arızası</h3><p>Bir hücre grubu diğerlerinden ayrışıyor: kendi kendine boşalma, ölü hücre.</p></div>
+        <div><h3>Hızlı yıpranma</h3><p>Otobüs, benzer kullanımdaki otobüslerden hızlı sağlık kaybediyor.</p></div>
+        <div><h3>Zorlayıcı kullanım</h3><p>Sıcaklık, derin deşarj ya da şarj düzeni bataryayı yoruyor.</p></div>
+      </div>
+      <p class="note">Yöntem: istatistiksel kontrol grafikleri (CUSUM, EWMA). Prototip, gerçek LFP saha verisinde arızalı hücreyi diğer 7 hücrede yanlış alarm vermeden buldu (<a href="https://zenodo.org/records/13715694">Zenodo 13715694</a>).</p>
+    </section>
+
+    <section class="panel" id="isuzu" data-screen="garanti" data-n="Isuzu'ya katkı">
+      <h2>Isuzu'ya üç kazanç</h2>
+      <div class="three">
+        <div><h3>Daha düşük garanti riski</h3><p>Hangi bataryanın garanti sınırına ne zaman yaklaşacağı önceden görülür. Garanti karşılığı gerçek riske göre ayrılır.</p></div>
+        <div><h3>Tedarikçi karşısında güç</h3><p>Bozulma erken ve bağımsız olarak belgelenir. Isuzu garanti hakkını tedarikçiye karşı veriyle savunur.</p></div>
+        <div><h3>Yeni gelir</h3><p>Karne, işletmecilere uzatılmış batarya garantisiyle birlikte satış sonrası hizmet olarak satılır.</p></div>
+      </div>
+      <p><b>Neden kendi aracımız?</b> Avrupa'da benzer hizmetler var. Batarya Karnesi ise Isuzu'ya özel: Isuzu telematiğine gömülür, Isuzu markasıyla satılır, veri Isuzu'da kalır ve tedarikçiden bağımsız çalışır.</p>
+      <p class="note">İlk aşamada yalnız Isuzu'nun iç aracıdır. İşletmeciye giden rapor Isuzu'nun kontrolünde açılır; böylece ikinci bir sağlık değeri garanti tartışması doğurmaz.</p>
+    </section>
+
+    <section class="panel" id="kazanc" data-screen="rapor" data-n="Kazanç">
+      <h2>Garanti herkese aynı fiyattan değil, bataryanın durumuna göre</h2>
+      <p class="lead2">Bugün her otobüse aynı garanti verilir ve en kötü duruma göre fiyatlanır. Karne ile her otobüsün garanti sınırına ne zaman ineceği bilinir; uzatılmış garanti buna göre fiyatlanır.</p>
+      <div class="seg" id="modeSeg"><button data-v="bugun">Bugün</button><button data-v="karne">Batarya Karnesi ile</button></div>
+      <div class="bars" id="fBars"></div>
+      <p class="note" id="modeNote"></p>
+      <div class="pay">
+        <div class="box"><b>İşletmeci, belediye</b><span class="note">araç başına yıllık ücret</span></div>
+        <span class="arr">karne + uzatılmış garanti paketi →</span>
+        <div class="box"><b>Anadolu Isuzu</b><span class="note">ilk yıl otobüs satışına dahil edilebilir</span></div>
+      </div>
+      <p class="note">Bataryasını iyi kullanan işletmeci daha ucuz garanti öder; bu da bataryayı korumayı teşvik eder. İkinci kanal: ikinci el ve ikinci ömür için rapor başına batarya değerleme raporu.</p>
+    </section>
+
+    <section class="panel" id="pilot" data-screen="pilot" data-n="Pilot">
+      <h2>Pilot üç ayda sonuç verir</h2>
+      <p class="lead2">Yeni otobüsün bataryasının yıpranmasını görmek yıllar sürer. Bu yüzden pilot geriye dönük kurulur: Isuzu'nun 2021'den beri çalışan otobüslerinin geçmiş kayıtları kullanılır.</p>
+      <div class="tl">
+        <div class="row"><div style="flex:1.5;background:var(--acc-soft);color:var(--acc)">ilk 18 ay: model öğrenir</div><div style="flex:3.5;background:var(--warn-soft);color:var(--warn)">sonraki dönem: model tahmin eder, gerçekle karşılaştırılır</div></div>
+        <div class="ax"><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+      </div>
+      <div class="scroll"><table class="m">
+        <thead><tr><th>Ölçüt</th><th>Neyi gösterir</th><th>Hedef</th></tr></thead>
+        <tbody>
+          <tr><td>Sağlık tahmini hatası</td><td>Tahminin BMS değerinden ve kapasite testinden sapması</td><td>Isuzu ile belirlenir</td></tr>
+          <tr><td>Tahmin aralığı isabeti</td><td>%90'lık aralığın gerçekleşeni kapsama oranı</td><td>yaklaşık %90</td></tr>
+          <tr><td>Uyarı isabeti</td><td>Uyarıların gerçek bir sorunla eşleşme oranı</td><td>Isuzu ile belirlenir</td></tr>
+        </tbody></table></div>
+      <div class="plan">
+        <div><b>1.–2. hafta</b><span>Veri ve sağlık tanımı</span></div>
+        <div><b>3.–4. hafta</b><span>Sağlık modeli</span></div>
+        <div><b>5.–6. hafta</b><span>Kalan ömür ve aralık</span></div>
+        <div><b>7.–8. hafta</b><span>Panel ve demo</span></div>
+      </div>
+      <p class="note">Isuzu'dan istenen: araç bazında BMS kayıtları, kilometre, şarj düzeni, servis ve garanti kayıtları (anonim olabilir). Mevcut batarya sağlığı prototipi yeniden kullanıldığı için çalışan sürüm yaklaşık 8 haftada hazır olur: <a href="https://github.com/beroto10beroto11-coder/batarya-platform">prototip kodu</a>.</p>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <p><b>Batarya Karnesi</b> · Yusuf Berat Şahin, Ege Üniversitesi İstatistik</p>
+  <p>Ekranlardaki otobüsler, sağlık değerleri ve uyarılar örnektir. Gerçek değerler pilotta Isuzu verisiyle hesaplanacak.</p>
+</footer>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const NOW = 2026.95, EOL = 0.80, WARRANTY = 8;
+const f1 = v => (v * 100).toFixed(1).replace('.', ',');
+const pc = v => '%' + f1(v);
+const F = T => Math.pow(1.6, (T - 25) / 10);
+// Gösterim modeli: takvim (karekök) + çevrim (doğrusal) yıpranması
+function model(km, T, st) {
+  const a = 0.028 * F(T) * (st === 'gece' ? 1.1 : 0.95);
+  const b = 0.0095 * (km / 180) * F(T) * (st === 'gece' ? 1 : 0.9);
+  return t => 1 - a * Math.sqrt(t) - b * t;
+}
+const half = (age, t) => 0.004 + 0.0032 * Math.max(0, t - age);
+function cross(g, thr) { for (let t = 0; t <= 25; t += 0.02) if (g(t) < thr) return t; return null; }
+function cls(tm) { return tm === null || tm >= 12 ? 'A' : tm >= 9 ? 'B' : 'C'; }
+const ST = { gece: 'gece tam şarj', ara: 'gün içi ara şarj' };
+
+const FLEET = [
+  { no: '01', yil: 2022, km: 200, T: 25, st: 'gece' }, { no: '02', yil: 2024, km: 160, T: 20, st: 'ara' },
+  { no: '03', yil: 2023, km: 220, T: 30, st: 'ara' }, { no: '04', yil: 2022, km: 140, T: 20, st: 'ara' },
+  { no: '05', yil: 2024, km: 180, T: 25, st: 'gece' }, { no: '06', yil: 2025, km: 200, T: 25, st: 'ara' },
+  { no: '07', yil: 2023, km: 240, T: 30, st: 'gece' }, { no: '08', yil: 2021, km: 160, T: 25, st: 'gece' },
+  { no: '09', yil: 2025, km: 120, T: 20, st: 'ara' }, { no: '10', yil: 2021, km: 220, T: 25, st: 'gece' },
+  { no: '11', yil: 2024, km: 240, T: 35, st: 'gece' }, { no: '12', yil: 2022, km: 180, T: 20, st: 'ara' }
+];
+FLEET.forEach(b => {
+  const g = model(b.km, b.T, b.st);
+  b.age = NOW - (b.yil + 0.5); b.now = g(b.age);
+  b.tm = cross(g, EOL); b.tlo = cross(t => g(t) - half(b.age, t), EOL);
+  b.cls = cls(b.tm);
+});
+const CC = { A: 'var(--acc)', B: 'var(--warn)', C: 'var(--bad)' };
+const yearOf = (b, t) => t === null ? null : b.yil + 0.5 + t;
+const yTxt = y => y === null ? '2045 sonrası' : String(Math.floor(y));
+
+// ---- Filo ekranı ----
+$('fAvg').textContent = pc(FLEET.reduce((s, b) => s + b.now, 0) / FLEET.length);
+$('fC').textContent = FLEET.filter(b => b.cls === 'C').length + ' otobüs';
+$('fList').innerHTML = FLEET.map(b => `<div class="brow${b.no === '07' ? ' hl' : ''}"><span>Otobüs ${b.no}<br><span class="am">${b.yil}</span></span><div class="meter"><i style="width:${((b.now - 0.7) / 0.3 * 100).toFixed(0)}%;background:${CC[b.cls]}"></i></div><span class="num">${pc(b.now)}</span><span class="chip c${b.cls}">${b.cls}</span></div>`).join('');
+
+// ---- Garanti ekranı ----
+const risky = FLEET.filter(b => b.tlo !== null && b.tlo < WARRANTY);
+$('gRisk').textContent = risky.length + ' otobüs';
+const cnt = { A: 0, B: 0, C: 0 }; FLEET.forEach(b => cnt[b.cls]++);
+$('gDist').textContent = `A ${cnt.A} · B ${cnt.B} · C ${cnt.C}`;
+$('gBar').innerHTML = ['A', 'B', 'C'].map(k => `<i style="flex:${cnt[k]};background:${CC[k]}"></i>`).join('');
+$('gTbl').innerHTML = [...FLEET].sort((x, y) => (x.tm ?? 99) - (y.tm ?? 99)).slice(0, 8)
+  .map(b => `<tr><td>Otobüs ${b.no}</td><td class="num">${pc(b.now)}</td><td class="num">${yTxt(yearOf(b, b.tm))}</td><td><span class="chip c${b.cls}">${b.cls}</span></td></tr>`).join('');
+
+// ---- Rapor ekranı ----
+const b04 = FLEET.find(b => b.no === '04');
+$('r04').textContent = pc(b04.now); $('r04e').textContent = yTxt(yearOf(b04, b04.tm));
+
+// ---- Uyarı ekranı: Otobüs 07 metni ----
+const b07 = FLEET.find(b => b.no === '07');
+const peers = FLEET.filter(b => b.no !== '07' && Math.abs(b.age - b07.age) < 1.2);
+const peerAvg = peers.reduce((s, b) => s + b.now, 0) / peers.length;
+$('a07').textContent = `${b07.age.toFixed(1).replace('.', ',')} yılda ${pc(b07.now)}. Aynı yaştaki otobüslerin ortalaması ${pc(peerAvg)}.`;
+
+// ---- Örnek hücre verisi (uyarı grafikleri) ----
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const DAYS = 120, ALARM_LIM = -6;
+const cells = Array.from({ length: 8 }, (_, c) => Array.from({ length: DAYS }, (_, d) => {
+  const n = (rnd() - 0.5) * 3;
+  return c === 6 && d > 55 ? -(d - 55) * 0.22 + n : n;
+}));
+let ew = 0, alarmDay = null; const ewma = cells[6].map((v, d) => { ew = 0.2 * v + 0.8 * ew; if (alarmDay === null && ew < ALARM_LIM) alarmDay = d; return ew; });
+
+function pathOf(arr, x, y) { return arr.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(''); }
+function drawCells(s, big) {
+  const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const m = big ? { l: 60, r: 16, t: 16, b: 28 } : { l: 2, r: 2, t: 4, b: 4 };
+  const x = i => m.l + i / (DAYS - 1) * (W - m.l - m.r), y = v => m.t + (4 - v) / 24 * (H - m.t - m.b);
+  let h = '';
+  if (big) {
+    [0, -10].forEach(v => h += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${String(v).replace('-', '−')} mV</text>`);
+    h += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(ALARM_LIM)}" y2="${y(ALARM_LIM)}" stroke="var(--warn)" stroke-dasharray="5 4"/><text x="${W - m.r}" y="${y(ALARM_LIM) - 6}" text-anchor="end" style="fill:var(--warn)">uyarı sınırı</text>`;
+    h += `<text x="${m.l}" y="${H - 6}">1. gün</text><text x="${W - m.r}" y="${H - 6}" text-anchor="end">${DAYS}. gün</text>`;
+  }
+  cells.forEach((c, k) => { if (k !== 6) h += `<path d="${pathOf(c, x, y)}" fill="none" stroke="var(--muted)" stroke-opacity=".45" stroke-width="1.2"/>`; });
+  h += `<path d="${pathOf(big ? ewma : cells[6], x, y)}" fill="none" stroke="var(--bad)" stroke-width="${big ? 2.6 : 2}"/>`;
+  if (big && alarmDay !== null) {
+    const ax = x(alarmDay), ay = y(ewma[alarmDay]);
+    h += `<circle cx="${ax}" cy="${ay}" r="5.5" fill="var(--bad)"/><text x="${ax - 12}" y="${ay + 24}" text-anchor="end" style="fill:var(--ink)">hücre grubu 7: ${alarmDay}. günde uyarı</text>`;
+  }
+  s.innerHTML = h;
+}
+
+// ---- Karne: durum ve grafikler ----
+const S = { km: 240, T: 30, st: 'gece' };
+const K = { yil: 2023, age: b07.age, past: model(240, 30, 'gece') };
+const nowV = K.past(K.age);
+const meas = []; for (let t = 0.25; t <= K.age + 1e-9; t += 0.25) meas.push([t, K.past(t) + (rnd() - 0.5) * 0.006]);
+function fut() { const g = model(S.km, S.T, S.st); const g0 = g(K.age); return t => nowV + g(t) - g0; }
+function stats() {
+  const g = fut();
+  const tm = cross(t => t < K.age ? 1 : g(t), EOL), lo = cross(t => t < K.age ? 1 : g(t) - half(K.age, t), EOL), hi = cross(t => t < K.age ? 1 : g(t) + half(K.age, t), EOL);
+  return { g, tm, lo, hi, cls: cls(tm) };
+}
+function drawKarne(s, big) {
+  const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const st = stats(), g = st.g, T0 = 0, T1 = 16, Y0 = 0.7, Y1 = 1.0;
+  const m = big ? { l: 46, r: 16, t: 14, b: 30 } : { l: 38, r: 6, t: 8, b: 16 };
+  const x = t => m.l + (t - T0) / (T1 - T0) * (W - m.l - m.r), y = v => m.t + (Y1 - v) / (Y1 - Y0) * (H - m.t - m.b);
+  const cid = s.id + 'clip';
+  let h = `<defs><clipPath id="${cid}"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath></defs>`;
+  [0.7, 0.8, 0.9, 1.0].forEach(v => h += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end" ${big ? '' : 'style="font-size:11px"'}>%${v * 100}</text>`);
+  const yrs = big ? (W < 520 ? [2023, 2031, 2039] : [2023, 2027, 2031, 2035, 2039]) : [2023, 2031, 2039];
+  yrs.forEach(yr => { const t = yr - K.yil - 0.5; if (t >= T0) h += `<text x="${x(t)}" y="${H - (big ? 8 : 2)}" text-anchor="middle" ${big ? '' : 'style="font-size:11px"'}>${yr}</text>`; });
+  const wx = x(WARRANTY);
+  h += `<line x1="${wx}" x2="${wx}" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink2)" stroke-dasharray="3 4"/>`;
+  if (big) h += `<text x="${wx + 6}" y="${m.t + 12}" style="fill:var(--ink2)">8 yıllık garanti sonu</text>`;
+  h += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(EOL)}" y2="${y(EOL)}" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  if (big) h += `<text x="${W - m.r}" y="${y(EOL) - 7}" text-anchor="end" style="fill:var(--bad)">garanti sınırı %80</text>`;
+  const ts = []; for (let t = K.age; t <= T1 + 1e-9; t += 0.1) ts.push(t);
+  const up = ts.map(t => [x(t), y(g(t) + half(K.age, t))]), dn = ts.map(t => [x(t), y(g(t) - half(K.age, t))]).reverse();
+  h += `<path clip-path="url(#${cid})" d="M${up.map(p => p.join(' ')).join('L')}L${dn.map(p => p.join(' ')).join('L')}Z" fill="var(--acc)" fill-opacity=".16"/>`;
+  h += `<path clip-path="url(#${cid})" d="M${ts.map(t => x(t).toFixed(1) + ' ' + y(g(t)).toFixed(1)).join('L')}" fill="none" stroke="var(--acc)" stroke-width="${big ? 2.6 : 2}"/>`;
+  meas.forEach(([t, v]) => h += `<circle cx="${x(t)}" cy="${y(v)}" r="${big ? 3.2 : 2.2}" fill="var(--ink)"/>`);
+  h += `<circle cx="${x(K.age)}" cy="${y(nowV)}" r="${big ? 6 : 4}" fill="var(--acc)" stroke="var(--surface)" stroke-width="2"/>`;
+  if (big) h += `<text x="${x(K.age) + 10}" y="${y(nowV) - 10}" style="fill:var(--ink)">bugün ${pc(nowV)}</text><text x="${x(0.3)}" y="${y(0.985)}" >● ölçülen</text>`;
+  if (big && st.tm !== null && st.tm <= T1) h += `<circle cx="${x(st.tm)}" cy="${y(EOL)}" r="5" fill="var(--bad)"/>`;
+  s.innerHTML = h;
+}
+const yr = t => t === null ? null : K.yil + 0.5 + t;
+function update() {
+  $('kmV').textContent = S.km + ' km';
+  document.querySelectorAll('#tSeg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === S.T)));
+  document.querySelectorAll('#sSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.st)));
+  const st = stats();
+  const e = yTxt(yr(st.tm)), r = st.lo === null ? '2045 sonrası' : `${Math.floor(yr(st.lo))}–${st.hi === null ? '2045+' : Math.floor(yr(st.hi))}`;
+  $('oNow').textContent = pc(nowV); $('oEol').textContent = e; $('oRng').textContent = r;
+  $('oCls').textContent = st.cls; $('oCls').style.color = CC[st.cls];
+  $('kNow').textContent = pc(nowV) + ' ± 0,4';
+  $('kRingT').textContent = pc(nowV);
+  const C = 2 * Math.PI * 47; $('kRing').setAttribute('stroke-dasharray', `${(C * (nowV - 0.6) / 0.4).toFixed(1)} ${C.toFixed(1)}`);
+  $('kRing').setAttribute('stroke', CC[st.cls]);
+  $('kBms').textContent = 'BMS değeri: ' + pc(nowV + 0.005);
+  $('kCls').textContent = 'Garanti sınıfı ' + st.cls; $('kCls').className = 'chip c' + st.cls;
+  $('kEol').textContent = st.lo === null ? '2045 sonrası' : r + (st.tm === null ? '' : ` (beklenen ${e})`);
+  const inW = st.lo !== null && st.lo < WARRANTY;
+  $('kRisk').textContent = inW ? 'Risk var' : 'Risk yok'; $('kRisk').style.color = inW ? 'var(--bad)' : 'var(--acc)';
+  $('kUse').textContent = `${S.km} km/gün · ${S.T} °C · ${ST[S.st]}`;
+  drawKarne($('kBig'), true); drawKarne($('kMini'), false);
+}
+$('km').addEventListener('input', e => { S.km = +e.target.value; update(); });
+document.querySelectorAll('#tSeg button').forEach(b => b.addEventListener('click', () => { S.T = +b.dataset.v; update(); }));
+document.querySelectorAll('#sSeg button').forEach(b => b.addEventListener('click', () => { S.st = b.dataset.v; update(); }));
+
+// ---- Kazanç: garanti fiyatı karşılaştırması ----
+let mode = 'karne';
+function bars() {
+  document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === mode)));
+  const list = [...FLEET].sort((x, y) => (x.tm ?? 99) - (y.tm ?? 99));
+  $('fBars').innerHTML = list.map(b => {
+    const w = Math.min(b.tm ?? 20, 20) / 20 * 100;
+    const col = mode === 'karne' ? CC[b.cls] : 'var(--muted)';
+    const lab = mode === 'karne' ? `<span class="chip c${b.cls}">${b.cls} fiyatı</span>` : '<span class="chip" style="background:var(--bg);color:var(--ink2)">tek fiyat</span>';
+    return `<div class="bar"><span>Otobüs ${b.no}</span><div class="tr"><i style="width:${w.toFixed(0)}%;background:${col}"></i></div><span class="val">${lab}</span></div>`;
+  }).join('');
+  $('modeNote').textContent = mode === 'karne'
+    ? 'Çubuk: teslimden %80 sınırına kadar beklenen yıl. A sınıfı otobüs daha ucuz uzatılmış garanti alır; C sınıfı için Isuzu ya fiyatı ya da kullanım koşulunu değiştirir.'
+    : 'Çubuk: teslimden %80 sınırına kadar beklenen yıl. Bugün bu fark görünmez; herkes en kötü otobüse göre belirlenen aynı fiyatı öder.';
+}
+document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.v; bars(); }));
+
+// ---- Ekran geçişi ----
+const panels = [...document.querySelectorAll('.panel')];
+$('snav').innerHTML = panels.map(p => `<button data-p="${p.id}">${p.dataset.n}</button>`).join('');
+document.querySelectorAll('#snav button').forEach(b => b.addEventListener('click', () => $(b.dataset.p).scrollIntoView({ behavior: 'smooth', block: 'start' })));
+function show(p) {
+  const s = p.dataset.screen;
+  document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.dataset.s === s));
+  document.querySelectorAll('#tabs span').forEach(e => e.classList.toggle('on', e.dataset.t === s));
+  document.querySelectorAll('#snav button').forEach(e => e.classList.toggle('on', e.dataset.p === p.id));
+  if (s === 'karne') drawKarne($('kMini'), false);
+  if (s === 'uyari') drawCells($('aSpark'), false);
+}
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) show(e.target); }), { rootMargin: '-45% 0px -50% 0px' });
+panels.forEach(p => io.observe(p));
+show(panels[0]);
+
+const ro = new ResizeObserver(() => { drawKarne($('kBig'), true); drawKarne($('kMini'), false); drawCells($('aBig'), true); drawCells($('aSpark'), false); });
+[$('kBig'), $('aBig')].forEach(e => ro.observe(e));
+update(); bars(); drawCells($('aBig'), true);
+}
+</script>
+</body>
+</html>
